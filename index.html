@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Prompt para Gamma.app</title>
+    <!-- Carrega o Tailwind CSS para estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilo para o botão de copiar com feedback */
+        .copied {
+            background-color: #22c55e !important; /* Verde */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4 md:p-8">
+
+    <div class="bg-white p-6 md:p-10 rounded-2xl shadow-xl w-full max-w-3xl mx-auto">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-2">Gerador de Prompt</h1>
+        <p class="text-center text-gray-600 mb-8">Preencha os dados da sua pesquisa para gerar um prompt para o Gamma.app</p>
+
+        <div class="space-y-5">
+            <!-- Informações Básicas -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label for="alunoNome" class="block text-sm font-medium text-gray-700 mb-1">Seu Nome:</label>
+                    <input type="text" id="alunoNome" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Ex: Ana Lívia">
+                </div>
+                <div>
+                    <label for="calendarioNome" class="block text-sm font-medium text-gray-700 mb-1">Nome do Calendário:</label>
+                    <input type="text" id="calendarioNome" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Ex: Gregoriano">
+                </div>
+            </div>
+
+            <!-- Pergunta 1 -->
+            <div>
+                <label for="q1Uso" class="block text-sm font-medium text-gray-700 mb-1">1. Onde e por quais grupos o calendário é utilizado atualmente?</label>
+                <textarea id="q1Uso" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Ex: Uso civil global, oficial na maioria dos países para negócios..."></textarea>
+            </div>
+
+            <!-- Pergunta 2 -->
+            <div>
+                <label for="q2Marco" class="block text-sm font-medium text-gray-700 mb-1">2. Qual é o evento histórico (ou mítico) que marca o "Ano 1"?</label>
+                <textarea id="q2Marco" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Ex: O nascimento de Jesus Cristo, calculado no século VI..."></textarea>
+            </div>
+
+            <!-- Pergunta 3 -->
+            <div>
+                <label for="q3Religiao" class="block text-sm font-medium text-gray-700 mb-1">3. Qual religião ou ideologia principal orienta o calendário?</label>
+                <textarea id="q3Religiao" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Ex: Historicamente, o Cristianismo. Hoje é usado de forma secular..."></textarea>
+            </div>
+
+            <!-- Pergunta 4 -->
+            <div>
+                <label for="q4Ano" class="block text-sm font-medium text-gray-700 mb-1">4. Em qual ano o calendário está (em 2025)?</label>
+                <input type="text" id="q4Ano" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Ex: 2025">
+            </div>
+
+            <!-- Pergunta 5 -->
+            <div>
+                <label for="q5Equivalencia" class="block text-sm font-medium text-gray-700 mb-1">5. Qual era a data neste calendário em 1º de janeiro de 2025?</label>
+                <input type="text" id="q5Equivalencia" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Ex: 1º de janeiro de 2025">
+            </div>
+
+            <!-- Botão de Gerar -->
+            <button id="generateButton" class="w-full bg-blue-600 text-white p-4 rounded-lg font-semibold text-lg hover:bg-blue-700 transition-all shadow-md">
+                Gerar Prompt
+            </button>
+
+            <!-- Área de Resultado -->
+            <div id="outputArea" class="hidden w-full space-y-3">
+                <label for="outputPrompt" class="block text-sm font-medium text-gray-700">Seu prompt para o Gamma.app:</label>
+                <textarea id="outputPrompt" rows="12" class="w-full p-3 border bg-gray-50 rounded-lg readonly" readonly></textarea>
+                <button id="copyButton" class="w-full bg-green-600 text-white p-3 rounded-lg font-semibold hover:bg-green-700 transition-all">
+                    Copiar Prompt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const generateButton = document.getElementById('generateButton');
+            const copyButton = document.getElementById('copyButton');
+            const outputArea = document.getElementById('outputArea');
+            const outputPrompt = document.getElementById('outputPrompt');
+
+            // Inputs
+            const alunoNome = document.getElementById('alunoNome');
+            const calendarioNome = document.getElementById('calendarioNome');
+            const q1Uso = document.getElementById('q1Uso');
+            const q2Marco = document.getElementById('q2Marco');
+            const q3Religiao = document.getElementById('q3Religiao');
+            const q4Ano = document.getElementById('q4Ano');
+            const q5Equivalencia = document.getElementById('q5Equivalencia');
+
+            generateButton.addEventListener('click', () => {
+                // Coleta todos os valores
+                const aluno = alunoNome.value.trim();
+                const calendario = calendarioNome.value.trim();
+                const uso = q1Uso.value.trim();
+                const marco = q2Marco.value.trim();
+                const religiao = q3Religiao.value.trim();
+                const ano = q4Ano.value.trim();
+                const equivalencia = q5Equivalencia.value.trim();
+                
+                // Validação simples
+                if (!aluno || !calendario || !uso || !marco || !religiao || !ano || !equivalencia) {
+                    alert('Por favor, preencha todos os campos antes de gerar o prompt.');
+                    return;
+                }
+
+                // Cria o template do prompt
+                const promptText = `
+Crie uma apresentação no Gamma.app sobre o "${calendario}", apresentada por "${aluno}".
+
+O tom da apresentação deve ser informativo, direto e visualmente limpo.
+
+Use a seguinte estrutura e informações:
+
+**Slide 1: Capa**
+- Título: O Calendário ${calendario}
+- Subtítulo: Uma análise por ${aluno}
+
+**Slide 2: Uso e Localização**
+- Responda à pergunta: "Onde e por quais grupos o ${calendario} é utilizado atualmente?"
+- Informação principal: "${uso}"
+
+**Slide 3: O Marco Inicial (Ano 1)**
+- Responda à pergunta: "Qual é o evento histórico, religioso ou mítico que serve como o marco inicial?"
+- Informação principal: "${marco}"
+
+**Slide 4: Religião e Orientação**
+- Responda à pergunta: "Qual religião ou ideologia principal orienta este calendário?"
+- Informação principal: "${religiao}"
+
+**Slide 5: Comparativo - Ano Atual**
+- Responda à pergunta: "Considerando o ano Gregoriano de 2025, em qual ano o ${calendario} está?"
+- Informação principal: "${ano}"
+
+**Slide 6: Comparativo - 1º de Janeiro**
+- Responda à pergunta: "Qual era a data no ${calendario} que correspondia a 1º de janeiro de 2025?"
+- Informação principal: "${equivalencia}"
+
+**Slide 7: Slide de Conclusão**
+- Um breve resumo e "Obrigado!".
+                `;
+
+                // Exibe o resultado
+                outputPrompt.value = promptText.trim();
+                outputArea.classList.remove('hidden');
+            });
+
+            copyButton.addEventListener('click', () => {
+                outputPrompt.select();
+                // document.execCommand('copy') é usado para compatibilidade em iframes
+                try {
+                    document.execCommand('copy');
+                    copyButton.textContent = 'Copiado com Sucesso!';
+                    copyButton.classList.add('copied');
+                    
+                    setTimeout(() => {
+                        copyButton.textContent = 'Copiar Prompt';
+                        copyButton.classList.remove('copied');
+                    }, 2000);
+
+                } catch (err) {
+                    alert('Erro ao copiar. Tente copiar manualmente.');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
